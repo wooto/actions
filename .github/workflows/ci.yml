@@ -57,7 +57,7 @@ jobs:
       - uses: ./setup-mise
         with:
           install_args: jq@1.7.1
-      - run: jq --version | grep -q '^jq-1.7.1'
+      - run: mise exec jq@1.7.1 -- jq --version | grep -q '^jq-1.7.1'
       - uses: ./setup-go-cache
         with:
           go-sum: tests/setup-go-cache/go.mod
