@@ -60,3 +60,35 @@ Go, Node and other tools is faster than downloading them on every run.
 Set `cache: "false"` for tools whose installs live outside the mise data
 directory (for example a uv-managed Python used by a pipx tool), because a
 cache hit would restore them incomplete.
+
+## Install binary
+
+`.github/actions/install-binary` downloads a release binary, or a `.tar.gz`
+holding one, checks its sha256, caches it under that checksum and puts it on
+`PATH`. The checksum is checked after every cache restore too, so a cache entry
+cannot change what runs; it is safe in deploy workflows.
+
+```yaml
+- uses: wooto/shared-workflows/.github/actions/install-binary@<40-character commit SHA>
+  with:
+    name: sops
+    url: https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64
+    sha256: e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
+```
+
+Add `archive-path: <path in the archive>` for a `.tar.gz` download.
+
+## Cache Go
+
+`.github/actions/cache-go` restores and saves the Go module cache (keyed by
+`go.sum`) and the build cache (also keyed by Go version, architecture and
+`key-suffix`). Run it after Go is installed.
+
+```yaml
+- uses: wooto/shared-workflows/.github/actions/cache-go@<40-character commit SHA>
+  with:
+    go-sum: server/go.sum
+```
+
+Do not use it in release or deploy workflows: unlike `install-binary`, restored
+build outputs are not verified.
