@@ -2,8 +2,8 @@
 
 set -u
 
-test_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-action_dir=$(CDPATH= cd -- "$test_dir/../../.github/actions/workflow-contract" && pwd)
+test_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+action_dir=$(CDPATH='' cd -- "$test_dir/../../workflow-contract" && pwd)
 
 fail() {
   printf 'FAIL: %s\n' "$*" >&2

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Inputs come from action.yml as environment variables.
 set -euo pipefail
-case "$NAME" in '' | */* | .*) echo "install-binary: invalid name '$NAME'" >&2; exit 1 ;; esac
-[[ "$SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "install-binary: sha256 must be 64 lowercase hex digits" >&2; exit 1; }
+case "$NAME" in '' | */* | .*) echo "setup-binary: invalid name '$NAME'" >&2; exit 1 ;; esac
+[[ "$SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "setup-binary: sha256 must be 64 lowercase hex digits" >&2; exit 1; }
 
 dir="$HOME/.cache/wooto-binaries/$SHA256"
 file="$dir/download"
@@ -24,4 +24,4 @@ else
   install -m 0755 "$file" "$bin/$NAME"
 fi
 echo "$bin" >> "$GITHUB_PATH"
-echo "install-binary: $NAME -> $bin/$NAME"
+echo "setup-binary: $NAME -> $bin/$NAME"

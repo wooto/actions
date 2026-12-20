@@ -1,4 +1,4 @@
-name: Install binary
+name: Set up binary
 description: >-
   Download a release binary (or a .tar.gz containing it), check its sha256,
   cache it by that checksum and put it on PATH. The checksum is verified after

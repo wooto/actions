@@ -1,4 +1,4 @@
-name: Cache Go
+name: Set up Go cache
 description: >-
   Restore and save the Go module cache and build cache with actions/cache.
   Run it after Go is installed. Modules are keyed by go.sum; build outputs also
