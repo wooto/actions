@@ -31,6 +31,17 @@ picks up on its next run. Treat it like a deploy to all repositories. The
 tags; GitHub Actions cannot be exempted from a repository ruleset, so this runs
 from an admin's machine rather than a workflow.
 
+Callers that use `@v2` get the newest `v2.x.y` on their next run; callers
+that use `@v2.0.1` stay on that release. GitHub does not resolve version
+ranges: `v2` is a tag this script moves.
+
+To roll back, point the major tag at the previous release:
+
+```sh
+gh api -X PATCH repos/wooto/actions/git/refs/tags/v2 -F force=true \
+  -f sha="$(gh api repos/wooto/actions/commits/v2.0.1 --jq .sha)"
+```
+
 Bump the major version when an input is removed or renamed or behaviour changes
 incompatibly; the minor version for new inputs or actions; the patch version
 for fixes.
