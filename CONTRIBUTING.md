@@ -19,15 +19,17 @@ through a pull request reviewed by a code owner.
 
 ## Releasing
 
-After merging, publish a release for the merge commit on `main`:
+After merging, a repository admin publishes the release from `main`:
 
 ```sh
-gh release create vX.Y.Z --target <merge commit sha> --generate-notes
+scripts/release.sh vX.Y.Z
 ```
 
-The Release workflow then moves the major tag (`vX`) to it, which every caller
-picks up on its next run. Treat publishing a release like a deploy to all
-repositories.
+It creates the release and moves the major tag (`vX`) to it, which every caller
+picks up on its next run. Treat it like a deploy to all repositories. The
+`protect-release-tags` ruleset lets only admins create, move or delete `v*`
+tags; GitHub Actions cannot be exempted from a repository ruleset, so this runs
+from an admin's machine rather than a workflow.
 
 Bump the major version when an input is removed or renamed or behaviour changes
 incompatibly; the minor version for new inputs or actions; the patch version
