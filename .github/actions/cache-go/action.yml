@@ -1,0 +1,48 @@
+name: Cache Go
+description: >-
+  Restore and save the Go module cache and build cache with actions/cache.
+  Run it after Go is installed. Modules are keyed by go.sum; build outputs also
+  by Go version, architecture and an optional suffix (for example a hash of
+  native libraries that cgo builds link against).
+inputs:
+  go-sum:
+    description: go.sum path (or newline-separated glob patterns) that keys both caches.
+    required: false
+    default: go.sum
+  key-suffix:
+    description: Extra component for the build cache key.
+    required: false
+    default: ""
+outputs:
+  modules-hit:
+    description: Whether the module cache had an exact hit.
+    value: ${{ steps.modules.outputs.cache-hit }}
+  build-hit:
+    description: Whether the build cache had an exact hit.
+    value: ${{ steps.build.outputs.cache-hit }}
+runs:
+  using: composite
+  steps:
+    - name: Read Go cache paths
+      id: go
+      shell: bash
+      run: |
+        {
+          echo "modcache=$(go env GOMODCACHE)"
+          echo "cache=$(go env GOCACHE)"
+          echo "version=$(go env GOVERSION)"
+        } >> "$GITHUB_OUTPUT"
+    - name: Cache Go modules
+      id: modules
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.go.outputs.modcache }}
+        key: go-mod-${{ runner.os }}-${{ hashFiles(inputs.go-sum) }}
+        restore-keys: go-mod-${{ runner.os }}-
+    - name: Cache Go build outputs
+      id: build
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.go.outputs.cache }}
+        key: go-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.go.outputs.version }}-${{ inputs.key-suffix }}-${{ hashFiles(inputs.go-sum) }}
+        restore-keys: go-build-${{ runner.os }}-${{ runner.arch }}-${{ steps.go.outputs.version }}-${{ inputs.key-suffix }}-
