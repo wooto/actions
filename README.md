@@ -44,3 +44,19 @@ Pin the reusable workflow and every direct external action reference to a
 40-character commit SHA. Do not use branches or tags as action references.
 Update the caller pin deliberately when adopting a newer shared workflow
 commit.
+
+## Set up mise
+
+`.github/actions/setup-mise` installs mise tools with the mise cache on. wooto
+ARC runners serve `actions/cache` from an in-cluster cache server, so restoring
+Go, Node and other tools is faster than downloading them on every run.
+
+```yaml
+- uses: wooto/shared-workflows/.github/actions/setup-mise@<40-character commit SHA>
+  with:
+    install_args: go node
+```
+
+Set `cache: "false"` for tools whose installs live outside the mise data
+directory (for example a uv-managed Python used by a pipx tool), because a
+cache hit would restore them incomplete.
