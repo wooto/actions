@@ -53,4 +53,4 @@ jobs:
           advanced-security: false
 
       - name: Run workflow contract
-        uses: wooto/shared-workflows/.github/actions/workflow-contract@48ac77e3889ef06d801d4147089932fe48b9e197
+        uses: wooto/actions/workflow-contract@9ba14e883e9a02c2b9888717d7403689112e8d6b
