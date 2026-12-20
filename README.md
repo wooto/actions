@@ -6,36 +6,37 @@ at the top level and reusable workflows in `.github/workflows`.
 | Name | Kind | Purpose | Safe in release/deploy jobs |
 | --- | --- | --- | --- |
 | [`setup-mise`](setup-mise) | action | Install mise tools with the mise cache on | No |
-| [`setup-binary`](setup-binary) | action | Download a release binary, verify its sha256, cache it, put it on `PATH` | Yes |
+| [`setup-sops`](setup-sops) | action | Install sops | Yes |
+| [`setup-actionlint`](setup-actionlint) | action | Install actionlint | Yes |
 | [`setup-go-cache`](setup-go-cache) | action | Cache Go modules and build outputs | No |
 | [`workflow-lint`](.github/workflows/workflow-lint.yml) | reusable workflow | actionlint, zizmor and the workflow contract for the caller repository | Yes |
 | [`workflow-contract`](workflow-contract) | action | Used by `workflow-lint` | Yes |
 
 "Safe in release/deploy jobs" means a poisoned cache entry cannot change what
-runs. `setup-binary` checks the sha256 after every restore; the other caching
+runs. `setup-sops` and `setup-actionlint` check a pinned sha256 after every
+restore; the other caching
 actions restore content as is, so keep them out of jobs that publish or deploy.
 On wooto ARC runners `actions/cache` is served by an in-cluster cache server, so
 restoring is faster than downloading.
 
 ## Usage
 
-Pin every reference to a full commit SHA with the release tag as a comment.
-Dependabot reads the comment to propose updates.
+Reference the major tag. It moves to every release, so callers always run the
+latest compatible version without editing their workflows.
 
 ```yaml
 steps:
-  - uses: wooto/actions/setup-mise@<sha> # v1.0.0
+  - uses: wooto/actions/setup-mise@v2
     with:
       install_args: go node
-  - uses: wooto/actions/setup-go-cache@<sha> # v1.0.0
+  - uses: wooto/actions/setup-go-cache@v2
     with:
       go-sum: server/go.sum
-  - uses: wooto/actions/setup-binary@<sha> # v1.0.0
-    with:
-      name: sops
-      url: https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.amd64
-      sha256: e5bec3346a873ae91d871550f3e698c1aad962aff462a080e40f25fde17fef6b
+  - uses: wooto/actions/setup-sops@v2
 ```
+
+Other actions stay pinned to a full commit SHA. The workflow contract accepts a
+tag only for `wooto/actions/...@vN`.
 
 Reusable workflow (job level):
 
@@ -51,7 +52,7 @@ permissions:
   contents: read
 jobs:
   lint:
-    uses: wooto/actions/.github/workflows/workflow-lint.yml@<sha> # v1.0.0
+    uses: wooto/actions/.github/workflows/workflow-lint.yml@v2
     with:
       runner: wooto-arc-linux-dind
 ```
@@ -66,7 +67,8 @@ self-hosted-runner:
     - wooto-*
 ```
 
-Keep callers current with Dependabot:
+Dependabot keeps the other actions current and proposes the next major
+version of wooto/actions:
 
 ```yaml
 # .github/dependabot.yml
@@ -85,6 +87,7 @@ updates:
 
 ## Versioning
 
-One semantic version tag covers the whole repository (`v1.0.0`, `v1.1.0`, ...).
-A change that breaks an input or behaviour bumps the major version. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for how to add or change an action.
+Each release is a semantic version (`v2.0.0`, `v2.1.0`, ...). Publishing it
+moves the major tag (`v2`) to that commit. A change that removes or renames an
+input or breaks behaviour starts a new major tag, which callers adopt through a
+Dependabot pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).

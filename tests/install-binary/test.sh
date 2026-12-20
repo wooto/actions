@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Tests setup-binary/install.sh on Linux: first download, cached reuse and a
+# Tests lib/install-binary.sh on Linux: first download, cached reuse and a
 # tampered cache entry that must be rejected. Needs network access.
 set -euo pipefail
-script="$(cd "$(dirname "$0")/../../setup-binary" && pwd)/install.sh"
+script="$(cd "$(dirname "$0")/../../lib" && pwd)/install-binary.sh"
 root="$(mktemp -d)"
 trap 'rm -rf "$root"' EXIT
 
@@ -33,4 +33,4 @@ test ! -e "$RUNNER_TEMP/wooto-bin/actionlint"
 if NAME=../x URL=$release bash "$script" 2>/dev/null; then echo "bad name accepted" >&2; exit 1; fi
 if SHA256=abc URL=$release bash "$script" 2>/dev/null; then echo "bad sha256 accepted" >&2; exit 1; fi
 
-echo "setup-binary tests passed"
+echo "install-binary tests passed"
