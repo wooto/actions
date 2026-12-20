@@ -18,21 +18,15 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.0.0
         with:
           persist-credentials: false
-      - name: Install actionlint
-        uses: ./setup-binary
-        with:
-          name: actionlint
-          url: https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
-          sha256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
-          archive-path: actionlint
+      - uses: ./setup-actionlint
       - name: Run actionlint
         run: actionlint
       - name: Run shellcheck
-        run: shellcheck setup-binary/install.sh workflow-contract/check.sh tests/*/test.sh
+        run: shellcheck lib/install-binary.sh workflow-contract/check.sh tests/*/test.sh
       - name: Run zizmor
         uses: zizmorcore/zizmor-action@3dc1ecc9bcb9e94e9b2c709687979e1298497054 # v1.29.0
         with:
-          inputs: .github/workflows setup-mise setup-binary setup-go-cache workflow-contract
+          inputs: .github/workflows setup-mise setup-sops setup-actionlint setup-go-cache workflow-contract
           min-severity: medium
           online-audits: false
           advanced-security: false
@@ -44,7 +38,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.0.0
         with:
           persist-credentials: false
-      - run: bash tests/setup-binary/test.sh
+      - run: bash tests/install-binary/test.sh
       - run: bash tests/workflow-contract/test.sh
 
   smoke:
@@ -58,6 +52,8 @@ jobs:
         with:
           install_args: jq@1.7.1
       - run: mise exec jq@1.7.1 -- jq --version | grep -q '^jq-1.7.1'
+      - uses: ./setup-sops
+      - run: sops --version | grep -q '3.13.3'
       - uses: ./setup-go-cache
         with:
           go-sum: tests/setup-go-cache/go.mod

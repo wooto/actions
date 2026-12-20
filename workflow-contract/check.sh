@@ -83,8 +83,12 @@ check_file() {
         if (action !~ /^\.\//) {
           at = index(action, "@")
           ref = substr(action, at + 1)
-          if (at == 0 || length(ref) != 40 || ref !~ /^[0-9A-Fa-f]+$/) {
-            report(line_number, "external uses ref must be a 40-character hexadecimal SHA")
+          # wooto/actions is owned by this organization and released under a
+          # moving major tag (v2) so callers always get its latest release.
+          if (action ~ /^wooto\/actions\/[^@]+@v[0-9]+$/) {
+            # allowed
+          } else if (at == 0 || length(ref) != 40 || ref !~ /^[0-9A-Fa-f]+$/) {
+            report(line_number, "external uses ref must be a 40-character hexadecimal SHA (or wooto/actions/...@vN)")
           }
         }
 

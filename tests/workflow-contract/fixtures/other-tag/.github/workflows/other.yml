@@ -1,0 +1,13 @@
+name: Other tag
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: someone/actions/setup-sops@v2
+      - uses: wooto/actions/setup-sops@main

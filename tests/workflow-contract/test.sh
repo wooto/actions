@@ -33,4 +33,13 @@ fi
 printf '%s\n' "$unrelated_output" | grep -F 'unrelated.yml:12: actions/checkout requires persist-credentials: false' >/dev/null || \
   fail 'unrelated persist-credentials output did not identify the checkout line'
 
+if other_output=$(GITHUB_WORKSPACE="$test_dir/fixtures/other-tag" bash "$action_dir/check.sh" 2>&1); then
+  printf '%s\n' "$other_output" >&2
+  fail 'non-wooto tag or wooto branch ref was accepted'
+fi
+for line in 12 13; do
+  printf '%s\n' "$other_output" | grep -F "other.yml:$line: external uses ref" >/dev/null || \
+    fail "other-tag output did not flag line $line"
+done
+
 printf 'workflow-contract tests passed\n'

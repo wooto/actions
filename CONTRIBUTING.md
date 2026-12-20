@@ -5,8 +5,10 @@ through a pull request reviewed by a code owner.
 
 ## Adding an action
 
-1. Create a top-level directory named `setup-<thing>` (or a verb-object name
-   when it is not a setup step) with `action.yml` and `README.md`.
+1. Create a top-level directory named after its purpose (`setup-<tool>`,
+   `setup-<lang>-cache`) with `action.yml` and `README.md`. To install a
+   release binary, call `lib/install-binary.sh` with a pinned URL and sha256
+   (see `setup-sops`).
 2. Pin every `uses:` inside it to a full commit SHA with a version comment.
 3. Pass inputs to shell steps through `env:`, never by expanding
    `${{ inputs.* }}` inside `run:`.
@@ -17,11 +19,15 @@ through a pull request reviewed by a code owner.
 
 ## Releasing
 
-After merging, tag the merge commit on `main`:
+After merging, publish a release for the merge commit on `main`:
 
 ```sh
 gh release create vX.Y.Z --target <merge commit sha> --generate-notes
 ```
+
+The Release workflow then moves the major tag (`vX`) to it, which every caller
+picks up on its next run. Treat publishing a release like a deploy to all
+repositories.
 
 Bump the major version when an input is removed or renamed or behaviour changes
 incompatibly; the minor version for new inputs or actions; the patch version
