@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Bumps the actions this repository calls; the version comments next to each
+  # SHA are what Dependabot reads.
+  - package-ecosystem: github-actions
+    directories: ["/", "/setup-mise", "/setup-binary", "/setup-go-cache", "/workflow-contract"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
