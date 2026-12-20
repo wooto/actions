@@ -87,7 +87,8 @@ updates:
 
 ## Versioning
 
-Each release is a semantic version (`v2.0.0`, `v2.1.0`, ...). The release
-script moves the major tag (`v2`) to that commit; only admins can move it. A change that removes or renames an
-input or breaks behaviour starts a new major tag, which callers adopt through a
-Dependabot pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Each release is a semantic version (`v2.0.0`, `v2.1.0`, ...). The release script
+moves the major tag (`v2`) to that commit; only admins can move it. A change
+that removes or renames an input or breaks behaviour starts a new major tag,
+which callers adopt through a Dependabot pull request.
+See [CONTRIBUTING.md](CONTRIBUTING.md).
