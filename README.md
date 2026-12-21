@@ -20,8 +20,29 @@ at the top level and reusable workflows in `.github/workflows`.
 runs. `setup-sops` and `setup-actionlint` check a pinned sha256 after every
 restore; the other caching
 actions restore content as is, so keep them out of jobs that publish or deploy.
-On wooto ARC runners `actions/cache` is served by an in-cluster cache server, so
-restoring is faster than downloading.
+
+## Use the ARC cache in CI
+
+On wooto ARC runners, `actions/cache` uses the shared in-cluster server
+automatically. The 96 GiB budget is shared across repositories. Entries can
+be evicted before the seven-day cleanup threshold. Keep the default runner
+environment and check out the repository first so the lockfiles are available.
+
+| CI workload | What to use |
+| --- | --- |
+| Go | After installing Go, use [`setup-go-cache@v2`](setup-go-cache) with the correct `go-sum` path. Disable caching in `actions/setup-go` if you use both. |
+| Bun | Set `cache: true` on [`setup-bun@v2`](setup-bun) for mise tools and downloads keyed by the root `bun.lock` or `bun.lockb`. |
+| Android | Set `gradle-cache: true` on [`setup-android@v2`](setup-android). Only default-branch pushes write the Gradle cache. |
+| mise | [`setup-mise@v2`](setup-mise) enables the tool cache by default. |
+
+For custom caches, include the repository, OS, architecture, tool version and
+lockfile hash in the key. Keep restore prefixes scoped to the same repository
+and toolchain. Cache only reproducible files. Never cache credentials, state
+or plans. Keep unverified caches out of release and deployment jobs.
+
+Run CI twice with unchanged inputs. Compare the restore log and total step
+time on the second run. A miss must still produce a working build. The
+GitHub cache usage page does not measure ARC storage.
 
 ## Usage
 
