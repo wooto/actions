@@ -1,0 +1,15 @@
+name: Set up Xcode
+description: Select a preinstalled Xcode for this job and verify the iOS SDKs.
+inputs:
+  version:
+    description: Exact installed Xcode version. Defaults to the runner's selected Xcode.
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: Select Xcode
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: bash "$GITHUB_ACTION_PATH/select.sh"

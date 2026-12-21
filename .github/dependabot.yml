@@ -3,7 +3,7 @@ updates:
   # Bumps the actions this repository calls; the version comments next to each
   # SHA are what Dependabot reads.
   - package-ecosystem: github-actions
-    directories: ["/", "/setup-mise", "/setup-sops", "/setup-actionlint", "/setup-go-cache", "/workflow-contract"]
+    directories: ["/", "/setup-bun", "/setup-android", "/setup-xcode", "/setup-mise", "/setup-sops", "/setup-actionlint", "/setup-go-cache", "/workflow-contract"]
     schedule:
       interval: weekly
     cooldown:
