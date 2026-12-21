@@ -26,3 +26,25 @@ printf '%s' '{}' > "$event"
 [[ "$(STATUS=success message)" == *'abcdef1> · dev · '* ]]
 jq -n '{head_commit:{message:("a" * 120 + "TRUNCATED")}}' > "$event"
 [[ "$(STATUS=success message)" != *TRUNCATED* ]]
+
+printf '%s' '{}' > "$event"
+export GITHUB_API_URL=https://api.github.com SLACK_NOTIFY_GITHUB_TOKEN=mock STATUS=success
+python3 - <<'PY'
+import io
+import runpy
+from unittest.mock import patch
+from contextlib import redirect_stdout
+
+def render(response):
+    output = io.StringIO()
+    with patch("urllib.request.urlopen", side_effect=[response]), redirect_stdout(output):
+        runpy.run_path("slack-notify/message.py")
+    return output.getvalue()
+
+assert "#8 Release" in render(io.BytesIO(b"""[
+  {"merged_at":"today","merge_commit_sha":"different"},
+  {"merged_at":"today","merge_commit_sha":"abcdef123456","number":8,"title":"Release"}
+]"""))
+assert "/commit/abcdef123456" in render(io.BytesIO(b"[]"))
+assert "/commit/abcdef123456" in render(TimeoutError())
+PY
