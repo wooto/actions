@@ -5,6 +5,7 @@ at the top level and reusable workflows in `.github/workflows`.
 
 | Name | Kind | Purpose | Safe in release/deploy jobs |
 | --- | --- | --- | --- |
+| [`slack-notify`](slack-notify) | action | Send a workflow result to Slack | Yes |
 | [`setup-bun`](setup-bun) | action | Install Bun and Node with mise | Yes with cache off (default) |
 | [`setup-android`](setup-android) | action | Install Java and Android SDK tools | Yes with Gradle cache off (default) |
 | [`setup-xcode`](setup-xcode) | action | Select Xcode and check the iOS SDKs | Yes |
