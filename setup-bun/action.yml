@@ -1,0 +1,21 @@
+name: Set up Bun
+description: Install Bun and Node from the caller's mise configuration, with optional CI caching.
+inputs:
+  cache:
+    description: Cache mise tools and Bun downloads. Leave disabled for release and deployment jobs.
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      with:
+        install_args: bun node
+        cache: ${{ inputs.cache }}
+    - name: Cache Bun downloads
+      if: inputs.cache == 'true' && hashFiles('bun.lock', 'bun.lockb') != ''
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.bun/install/cache
+        key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock', 'bun.lockb') }}
+        restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-

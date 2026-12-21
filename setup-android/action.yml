@@ -1,0 +1,25 @@
+name: Set up Android
+description: Install the project's mise JDK and Android SDK tools, with optional Gradle caching.
+inputs:
+  cmdline-tools-version:
+    description: Android command-line tools build number.
+    required: false
+    default: "12266719"
+  gradle-cache:
+    description: Enable Gradle caching for CI. Only default branch pushes write the cache.
+    required: false
+    default: "false"
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+      with:
+        install_args: java
+        cache: false
+    - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+      with:
+        cmdline-tools-version: ${{ inputs.cmdline-tools-version }}
+    - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      if: inputs.gradle-cache == 'true'
+      with:
+        cache-read-only: ${{ github.event_name != 'push' || github.ref_name != github.event.repository.default_branch }}
